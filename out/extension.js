@@ -60,10 +60,10 @@ function activate(context) {
         const skill = item.skill;
         const linkedCount = manager.getLinkedProjects(skill.name).length;
         const detail = linkedCount > 0
-            ? `此 Skill 目前仍有 ${linkedCount} 筆連結紀錄（不會主動刪除專案資料夾，但連結會失效）。\n路徑：${skill.dirPath}`
-            : `路徑：${skill.dirPath}`;
-        const choice = await vscode.window.showWarningMessage(`確定要從 Global Library 永久刪除「${skill.name}」嗎？`, { modal: true, detail }, '永久刪除');
-        if (choice !== '永久刪除')
+            ? `This skill still has ${linkedCount} link record(s) (project folders will not be deleted, but links will break).\nPath: ${skill.dirPath}`
+            : `Path: ${skill.dirPath}`;
+        const choice = await vscode.window.showWarningMessage(`Permanently delete "${skill.name}" from Global Library?`, { modal: true, detail }, 'Delete Permanently');
+        if (choice !== 'Delete Permanently')
             return;
         manager.deleteGlobalSkill(skill);
         provider.refresh();
@@ -84,7 +84,7 @@ function activate(context) {
         });
     }), vscode.commands.registerCommand('skillsPocket.createSkill', async () => {
         const name = await vscode.window.showInputBox({
-            prompt: '輸入新 Skill 資料夾名稱 (kebab-case)',
+            prompt: 'Enter new skill folder name (kebab-case)',
             placeHolder: 'e.g. code-reviewer',
         });
         if (!name)
@@ -96,7 +96,7 @@ function activate(context) {
     }), vscode.commands.registerCommand('skillsPocket.quickPick', async () => {
         const globalSkills = manager.scanSkills(manager.getGlobalDir(), 'global');
         if (globalSkills.length === 0) {
-            vscode.window.showInformationMessage(`在 ${manager.getGlobalDir()} 找不到任何 Skill`);
+            vscode.window.showInformationMessage(`No skills found in ${manager.getGlobalDir()}`);
             return;
         }
         const selected = await vscode.window.showQuickPick(globalSkills.map((s) => ({
@@ -105,7 +105,7 @@ function activate(context) {
             detail: s.description || s.dirPath,
             skill: s,
         })), {
-            placeHolder: '搜尋 Global Skills...',
+            placeHolder: 'Search Global Skills...',
             matchOnDescription: true,
             matchOnDetail: true,
         });
@@ -114,7 +114,7 @@ function activate(context) {
         const action = await vscode.window.showQuickPick([
             { label: '$(link) Link to Project...', action: 'link' },
             { label: '$(go-to-file) Open SKILL.md', action: 'open' },
-        ], { placeHolder: `對 ${selected.skill.name} 執行動作` });
+        ], { placeHolder: `Actions for ${selected.skill.name}` });
         if (!action)
             return;
         if (action.action === 'link') {

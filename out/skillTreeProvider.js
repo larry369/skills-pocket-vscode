@@ -54,7 +54,7 @@ class LinkedTargetItem extends vscode.TreeItem {
     skill;
     record;
     constructor(skill, record) {
-        // <project>/.opencode/skills/<skill> -> 往上 4 層取得 <project>
+        // <project>/.opencode/skills/<skill> -> walk up 4 levels to get <project>
         const projectRoot = path.dirname(path.dirname(path.dirname(path.dirname(record.projectDir))));
         const projectName = path.basename(projectRoot) || record.projectDir;
         super(`${projectName} · ${record.agentLabel}`, vscode.TreeItemCollapsibleState.None);
@@ -64,7 +64,7 @@ class LinkedTargetItem extends vscode.TreeItem {
         this.tooltip = [
             `Skill: ${skill.name}`,
             `Agent: ${record.agentLabel} (${record.agentId})`,
-            `連結路徑: ${record.projectDir}`,
+            `Link path: ${record.projectDir}`,
         ].join('\n');
         this.iconPath = new vscode.ThemeIcon('folder-library');
         this.contextValue = 'linkedTarget';
@@ -100,13 +100,13 @@ class SkillTreeItem extends vscode.TreeItem {
         }
         this.description = parts.join(' · ');
         const lines = [
-            skill.description || '無描述',
+            skill.description || 'No description',
             skill.agentLabel ? `Agent: ${skill.agentLabel} (${skill.agentId})` : undefined,
-            skill.disabled ? '狀態: 已停用 (.disabled)' : undefined,
-            `路徑: ${skill.dirPath}`,
+            skill.disabled ? 'Status: Disabled (.disabled)' : undefined,
+            `Path: ${skill.dirPath}`,
         ].filter((x) => Boolean(x));
         if (linkedProjects.length > 0) {
-            lines.push('已連結目標:');
+            lines.push('Linked targets:');
             for (const rec of linkedProjects) {
                 lines.push(`  - [${rec.agentLabel}] ${rec.projectDir}`);
             }

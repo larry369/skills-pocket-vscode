@@ -310,15 +310,15 @@ class SkillManager {
                 .filter((d) => d.exists)
                 .map((d) => d.id);
             items.push({
-                label: `$(folder-opened) 目前專案: ${currentFolder.name}`,
-                description: detected.length > 0 ? `偵測到: ${detected.join(', ')}` : currentFolder.uri.fsPath,
+                label: `$(folder-opened) Current Project: ${currentFolder.name}`,
+                description: detected.length > 0 ? `Detected: ${detected.join(', ')}` : currentFolder.uri.fsPath,
                 detail: currentFolder.uri.fsPath,
                 action: 'current',
             });
         }
-        items.push({ label: '$(folder) 瀏覽並選擇資料夾 (Pick Folder)...', action: 'browse' }, { label: '$(edit) 手動輸入專案路徑...', action: 'input' });
+        items.push({ label: '$(folder) Browse and Select Folder (Pick Folder)...', action: 'browse' }, { label: '$(edit) Enter Project Path Manually...', action: 'input' });
         const choice = await vscode.window.showQuickPick(items, {
-            placeHolder: '選擇要掛載 Skill 的目標專案',
+            placeHolder: 'Select target project to link the skill to',
         });
         if (!choice)
             return undefined;
@@ -329,14 +329,14 @@ class SkillManager {
                 canSelectFiles: false,
                 canSelectFolders: true,
                 canSelectMany: false,
-                openLabel: '選擇目標專案資料夾',
+                openLabel: 'Select Target Project Folder',
             });
             return picked?.[0]?.fsPath;
         }
         if (choice.action === 'input') {
             const input = await vscode.window.showInputBox({
-                prompt: '輸入目標專案的完整路徑',
-                placeHolder: '例如 D:\\Projects\\my-app',
+                prompt: 'Enter full path of target project',
+                placeHolder: 'e.g. D:\\Projects\\my-app',
             });
             return input?.trim() || undefined;
         }
@@ -348,11 +348,11 @@ class SkillManager {
         const picks = await vscode.window.showQuickPick(detected.map((t, idx) => ({
             label: `${t.exists ? '$(check-all)' : '$(folder)'} ${t.label}`,
             description: t.projectDir,
-            detail: t.exists ? '專案中已偵測到目錄（已預選）' : '尚未建立目錄，勾選後會自動建立',
+            detail: t.exists ? 'Directory detected in project (pre-selected)' : 'Not created yet; will be created automatically',
             picked: anyExists ? t.exists : idx === 0,
             target: t,
         })), {
-            placeHolder: '選擇要掛載的 Agent 目標（可多選，Space 勾選、Enter 確認）',
+            placeHolder: 'Select target agents to link (multi-select: Space to toggle, Enter to confirm)',
             canPickMany: true,
         });
         return picks ? picks.map((p) => p.target) : [];
@@ -389,8 +389,8 @@ class SkillManager {
             linkedCount++;
         }
         vscode.window.showInformationMessage(linkedCount > 0
-            ? `已連結 ${folderName} 到 ${linkedCount} 個 Agent 目錄`
-            : `${folderName} 已存在於所選 Agent 目錄中，已同步帳本`);
+            ? `Linked ${folderName} to ${linkedCount} agent directory(ies)`
+            : `${folderName} already exists in selected agent directory(ies); registry synced`);
         return linkedCount;
     }
     unlinkSkillFromProject(skill) {
@@ -403,7 +403,7 @@ class SkillManager {
             fs.rmSync(skill.dirPath, { recursive: true, force: true });
         }
         this.removeLinkRecord(skill.name, skill.dirPath);
-        vscode.window.showInformationMessage(`已移除: ${skill.name}${skill.agentLabel ? ` (${skill.agentLabel})` : ''}`);
+        vscode.window.showInformationMessage(`Removed: ${skill.name}${skill.agentLabel ? ` (${skill.agentLabel})` : ''}`);
     }
     toggleDisableSkill(skill) {
         if (skill.scope !== 'project')
@@ -416,7 +416,7 @@ class SkillManager {
             : `${currentName}.disabled`;
         const nextPath = path.join(parentDir, nextName);
         if (fs.existsSync(nextPath)) {
-            vscode.window.showWarningMessage(`無法切換：目標名稱已存在 ${nextName}`);
+            vscode.window.showWarningMessage(`Cannot toggle: target name already exists (${nextName})`);
             return;
         }
         fs.renameSync(skill.dirPath, nextPath);
@@ -428,11 +428,11 @@ class SkillManager {
                 : r);
             this.writeRegistry(data);
         }
-        vscode.window.showInformationMessage(`${skill.name} 已${isDisabled ? '重新啟用' : '暫時停用'}`);
+        vscode.window.showInformationMessage(`${skill.name} is now ${isDisabled ? 'enabled' : 'disabled'}`);
     }
     adoptSkillToGlobal(skill) {
         if (skill.scope !== 'project' || skill.isSymlink) {
-            vscode.window.showInformationMessage('此 Skill 已經是連結，無需收編。');
+            vscode.window.showInformationMessage('This skill is already linked; no adoption needed.');
             return false;
         }
         const globalDir = this.getGlobalDir();
@@ -442,7 +442,7 @@ class SkillManager {
         const folderName = path.basename(skill.dirPath).replace(/\.disabled$/, '');
         const destGlobalPath = path.join(globalDir, folderName);
         if (fs.existsSync(destGlobalPath)) {
-            vscode.window.showWarningMessage(`Global Library 中已存在 ${folderName}，請先重新命名或手動合併。`);
+            vscode.window.showWarningMessage(`${folderName} already exists in Global Library. Please rename or merge manually.`);
             return false;
         }
         fs.cpSync(skill.dirPath, destGlobalPath, { recursive: true });
@@ -454,7 +454,7 @@ class SkillManager {
             agentId: skill.agentId ?? 'custom',
             agentLabel: skill.agentLabel ?? 'Custom',
         });
-        vscode.window.showInformationMessage(`已收編 ${skill.name} 到 Global Library 並改為連結`);
+        vscode.window.showInformationMessage(`Adopted ${skill.name} into Global Library and converted to link`);
         return true;
     }
     async importSkillFromFolder() {
@@ -462,24 +462,24 @@ class SkillManager {
             canSelectFiles: false,
             canSelectFolders: true,
             canSelectMany: false,
-            openLabel: '選擇包含 SKILL.md 的資料夾',
+            openLabel: 'Select Folder Containing SKILL.md',
         });
         if (!picked || picked.length === 0)
             return false;
         const srcDir = picked[0].fsPath;
         if (!fs.existsSync(path.join(srcDir, 'SKILL.md'))) {
-            vscode.window.showWarningMessage('選取的資料夾內找不到 SKILL.md');
+            vscode.window.showWarningMessage('No SKILL.md found in the selected folder');
             return false;
         }
         const folderName = path.basename(srcDir);
         const destDir = path.join(this.getGlobalDir(), folderName);
         if (fs.existsSync(destDir)) {
-            vscode.window.showWarningMessage(`Global Library 已存在 ${folderName}`);
+            vscode.window.showWarningMessage(`${folderName} already exists in Global Library`);
             return false;
         }
         fs.mkdirSync(this.getGlobalDir(), { recursive: true });
         fs.cpSync(srcDir, destDir, { recursive: true });
-        vscode.window.showInformationMessage(`已匯入 ${folderName} 到 Global Library`);
+        vscode.window.showInformationMessage(`Imported ${folderName} into Global Library`);
         return true;
     }
     async exportSkillToFolder(skill) {
@@ -487,18 +487,18 @@ class SkillManager {
             canSelectFiles: false,
             canSelectFolders: true,
             canSelectMany: false,
-            openLabel: '選擇要匯出的目標資料夾',
+            openLabel: 'Select Destination Folder for Export',
         });
         if (!picked || picked.length === 0)
             return false;
         const folderName = path.basename(skill.dirPath).replace(/\.disabled$/, '');
         const destDir = path.join(picked[0].fsPath, folderName);
         if (fs.existsSync(destDir)) {
-            vscode.window.showWarningMessage(`目標位置已存在 ${folderName}`);
+            vscode.window.showWarningMessage(`${folderName} already exists at destination`);
             return false;
         }
         fs.cpSync(skill.dirPath, destDir, { recursive: true });
-        vscode.window.showInformationMessage(`已匯出 ${folderName} 至 ${destDir}`);
+        vscode.window.showInformationMessage(`Exported ${folderName} to ${destDir}`);
         return true;
     }
     createSkillTemplate(name) {
@@ -508,13 +508,13 @@ class SkillManager {
         fs.mkdirSync(skillDir, { recursive: true });
         const template = `---
 name: ${name}
-description: 簡短描述此 Skill 的功能與觸發時機
+description: Brief description of what this skill does and when to trigger it
 ---
 
 # ${name}
 
-## 目標與規範
-- 在這裡定義 Agent 需要遵守的流程與標準
+## Goals & Guidelines
+- Define the workflows and standards the agent should follow here
 `;
         fs.writeFileSync(skillFile, template, 'utf-8');
         return skillFile;
@@ -525,19 +525,19 @@ description: 簡短描述此 Skill 的功能與觸發時機
             return;
         const globalRoot = path.resolve(this.getGlobalDir());
         const resolvedTarget = path.resolve(targetPath);
-        // 防呆：絕不允許刪到 Global Library 本身或根目錄
+        // Guard: never allow deleting Global Library itself or filesystem root
         if (resolvedTarget === globalRoot || path.dirname(resolvedTarget) === resolvedTarget) {
-            vscode.window.showWarningMessage(`已略過危險路徑：${targetPath}`);
+            vscode.window.showWarningMessage(`Skipped dangerous path: ${targetPath}`);
             return;
         }
         if (fs.existsSync(targetPath)) {
             const stat = fs.lstatSync(targetPath);
             if (stat.isSymbolicLink()) {
-                // Windows junction / symlink 與 POSIX symlink 都用 unlinkSync 解除連結
+                // Use unlinkSync for Windows junctions/symlinks and POSIX symlinks
                 fs.unlinkSync(targetPath);
             }
             else if (stat.isDirectory()) {
-                // 若不是 symlink，再檢查 realpath 是否真的指向 Global Library 內該 Skill，避免誤刪本地獨立專案
+                // Verify realpath resolves inside Global Library to avoid deleting standalone local projects
                 let pointsToGlobalSkill = false;
                 try {
                     const realPath = fs.realpathSync(targetPath).toLowerCase();
@@ -547,7 +547,7 @@ description: 簡短描述此 Skill 的功能與觸發時機
                     pointsToGlobalSkill = false;
                 }
                 if (!pointsToGlobalSkill) {
-                    vscode.window.showWarningMessage(`目標不是連結且不屬於 Global Library，已略過移除：${targetPath}`);
+                    vscode.window.showWarningMessage(`Target is not a link and does not belong to Global Library; skipped removal: ${targetPath}`);
                     return;
                 }
                 fs.rmSync(targetPath, { recursive: true, force: true });
@@ -557,30 +557,30 @@ description: 簡短描述此 Skill 的功能與觸發時機
             }
         }
         this.removeLinkRecord(skillName, targetPath);
-        vscode.window.showInformationMessage(`已解除連結: ${skillName} [${record.agentLabel}]`);
+        vscode.window.showInformationMessage(`Unlinked: ${skillName} [${record.agentLabel}]`);
     }
     deleteGlobalSkill(skill) {
         if (skill.scope !== 'global')
             return false;
         const globalRoot = path.resolve(this.getGlobalDir());
         const resolvedTarget = path.resolve(skill.dirPath);
-        // 防呆：絕不允許刪到 Global Library 根目錄或外部路徑
+        // Guard: never allow deleting Global Library root or external paths
         if (resolvedTarget === globalRoot ||
             !resolvedTarget.toLowerCase().startsWith((globalRoot + path.sep).toLowerCase())) {
-            vscode.window.showWarningMessage(`已略過非 Global Library 路徑：${skill.dirPath}`);
+            vscode.window.showWarningMessage(`Skipped path outside Global Library: ${skill.dirPath}`);
             return false;
         }
         if (!fs.existsSync(skill.dirPath)) {
             return false;
         }
         fs.rmSync(skill.dirPath, { recursive: true, force: true });
-        // 同步清掉帳本中該 Skill 的連結紀錄（不碰各專案實體，只清紀錄；若想連同專案連結一起拔可另外加選項）
+        // Remove registry entries for this skill without touching project folders
         const data = this.readRegistry();
         const folderKey = path.basename(skill.dirPath).replace(/\.disabled$/, '');
         delete data[skill.name];
         delete data[folderKey];
         this.writeRegistry(data);
-        vscode.window.showInformationMessage(`已從 Global Library 刪除: ${skill.name}`);
+        vscode.window.showInformationMessage(`Deleted from Global Library: ${skill.name}`);
         return true;
     }
 }

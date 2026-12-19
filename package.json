@@ -24,7 +24,7 @@
                 {
                     "id": "skillsPocket",
                     "title": "Skills Pocket",
-                    "icon": "resources/icon.svg"
+                    "icon": "images/icon.svg"
                 }
             ]
         },
@@ -134,7 +134,7 @@
                 {
                     "command": "skillsPocket.exportToFolder",
                     "when": "view == skillsPocketView && viewItem == globalSkill",
-                    "group": "inline@2"
+                    "group": "2_transfer@1"
                 },
                 {
                     "command": "skillsPocket.deleteGlobalSkill",
@@ -160,6 +160,11 @@
                     "command": "skillsPocket.unlinkFromProject",
                     "when": "view == skillsPocketView && viewItem == linkedTarget",
                     "group": "inline@1"
+                },
+                {
+                    "command": "skillsPocket.unlinkFromProject",
+                    "when": "view == skillsPocketView && viewItem == linkedTarget",
+                    "group": "9_unlink@1"
                 }
             ]
         },

@@ -2,8 +2,6 @@
 
 Manage, link, and sync Agent `SKILL.md` libraries across projects and AI tools in Visual Studio Code. Inspect token estimates, link skills via junctions or symlinks, and manage per-target connections from a clean Activity Bar tree view.
 
-![Skills Pocket Demo](https://raw.githubusercontent.com/larry369/assets/main/extensions/skills-pocket/readme/demo.gif)
-
 ## Features
 
 - **Dual-Scope Tree View**: Separate **Project Skills** (current workspace) and **Global Library** (source of truth), with estimated token counts (`~tok`), link counts, and disabled states.
@@ -14,7 +12,12 @@ Manage, link, and sync Agent `SKILL.md` libraries across projects and AI tools i
 
 ## Installation
 
-1. Install the extension from the VS Code Marketplace, or install the packaged `skills-pocket-*.vsix` file via **Extensions → ... → Install from VSIX...**.
+> [!NOTE]
+> **Marketplace Availability:** Due to an unexpected account suspension on the Visual Studio Marketplace, this extension is temporarily unavailable for direct online installation. I have already contacted Microsoft support regarding this issue, though the account remains restricted at this time.
+>
+> Please rest assured that **Skills Pocket** contains no malicious behavior—it is completely open-source under the MIT License and operates strictly on your local filesystem to manage directories and symlinks/junctions. You can safely download and install the packaged `.vsix` file manually using the instructions below.
+
+1. Download the packaged `skills-pocket-*.vsix` file from the **Releases** page, and install it in VS Code via **Extensions → ... → Install from VSIX...**.
 2. Open a project folder in VS Code.
 3. Open the **Skills Pocket** icon in the Activity Bar.
 

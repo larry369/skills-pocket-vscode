@@ -1,327 +1,329 @@
 {
-    "name": "skills-pocket",
-    "displayName": "Skills Pocket",
-    "description": "Manage, link, and sync Agent SKILL.md libraries across projects and AI tools",
-    "version": "0.1.3",
-    "publisher": "larry369",
-    "license": "MIT",
-    "icon": "images/icon.png",
-    "categories": [
-        "Other"
-    ],
-    "repository": {
-        "type": "git",
-        "url": "https://github.com/larry369/skills-pocket-vscode.git"
-    },
-    "engines": {
-        "vscode": "^1.85.0"
-    },
-    "activationEvents": [],
-    "main": "./out/extension.js",
-    "contributes": {
-        "viewsContainers": {
-            "activitybar": [
-                {
-                    "id": "skillsPocket",
-                    "title": "Skills Pocket",
-                    "icon": "images/icon.svg"
-                }
-            ]
-        },
-        "views": {
-            "skillsPocket": [
-                {
-                    "id": "skillsPocketView",
-                    "name": "Skills Pocket"
-                }
-            ]
-        },
-        "commands": [
-            {
-                "command": "skillsPocket.refresh",
-                "title": "Refresh Skills",
-                "icon": "$(refresh)"
-            },
-            {
-                "command": "skillsPocket.openSkillFile",
-                "title": "Open SKILL.md"
-            },
-            {
-                "command": "skillsPocket.linkToProject",
-                "title": "Link to Project...",
-                "icon": "$(link)"
-            },
-            {
-                "command": "skillsPocket.unlinkFromProject",
-                "title": "Unlink from Project",
-                "icon": "$(debug-disconnect)"
-            },
-            {
-                "command": "skillsPocket.deleteGlobalSkill",
-                "title": "Delete Skill from Library",
-                "icon": "$(trash)"
-            },
-            {
-                "command": "skillsPocket.toggleDisable",
-                "title": "Toggle Enable/Disable",
-                "icon": "$(eye)"
-            },
-            {
-                "command": "skillsPocket.adoptToGlobal",
-                "title": "Adopt to Global Library",
-                "icon": "$(arrow-up)"
-            },
-            {
-                "command": "skillsPocket.importFromFolder",
-                "title": "Import Skill from Folder",
-                "icon": "$(new-folder)"
-            },
-            {
-                "command": "skillsPocket.exportToFolder",
-                "title": "Export Skill to Folder",
-                "icon": "$(export)"
-            },
-            {
-                "command": "skillsPocket.editAgentTargets",
-                "title": "Edit Agent Targets (JSON)",
-                "icon": "$(gear)"
-            },
-            {
-                "command": "skillsPocket.createSkill",
-                "title": "Create Skill",
-                "icon": "$(add)"
-            },
-            {
-                "command": "skillsPocket.quickPick",
-                "title": "Search Skills",
-                "icon": "$(search)"
-            }
-        ],
-        "menus": {
-            "view/title": [
-                {
-                    "command": "skillsPocket.editAgentTargets",
-                    "when": "view == skillsPocketView",
-                    "group": "navigation@1"
-                },
-                {
-                    "command": "skillsPocket.refresh",
-                    "when": "view == skillsPocketView",
-                    "group": "navigation@2"
-                }
-            ],
-            "view/item/context": [
-                {
-                    "command": "skillsPocket.createSkill",
-                    "when": "view == skillsPocketView && viewItem == scopeGroupGlobal",
-                    "group": "inline@1"
-                },
-                {
-                    "command": "skillsPocket.quickPick",
-                    "when": "view == skillsPocketView && viewItem == scopeGroupGlobal",
-                    "group": "inline@2"
-                },
-                {
-                    "command": "skillsPocket.importFromFolder",
-                    "when": "view == skillsPocketView && viewItem == scopeGroupGlobal",
-                    "group": "inline@3"
-                },
-                {
-                    "command": "skillsPocket.linkToProject",
-                    "when": "view == skillsPocketView && viewItem == globalSkill",
-                    "group": "inline@1"
-                },
-                {
-                    "command": "skillsPocket.exportToFolder",
-                    "when": "view == skillsPocketView && viewItem == globalSkill",
-                    "group": "2_transfer@1"
-                },
-                {
-                    "command": "skillsPocket.deleteGlobalSkill",
-                    "when": "view == skillsPocketView && viewItem == globalSkill",
-                    "group": "9_delete@1"
-                },
-                {
-                    "command": "skillsPocket.toggleDisable",
-                    "when": "view == skillsPocketView && (viewItem == projectSkill || viewItem == projectSkillLocal || viewItem == projectSkillDisabled)",
-                    "group": "inline@1"
-                },
-                {
-                    "command": "skillsPocket.adoptToGlobal",
-                    "when": "view == skillsPocketView && viewItem == projectSkillLocal",
-                    "group": "inline@2"
-                },
-                {
-                    "command": "skillsPocket.unlinkFromProject",
-                    "when": "view == skillsPocketView && (viewItem == projectSkill || viewItem == projectSkillLocal || viewItem == projectSkillDisabled)",
-                    "group": "inline@3"
-                },
-                {
-                    "command": "skillsPocket.unlinkFromProject",
-                    "when": "view == skillsPocketView && viewItem == linkedTarget",
-                    "group": "inline@1"
-                },
-                {
-                    "command": "skillsPocket.unlinkFromProject",
-                    "when": "view == skillsPocketView && viewItem == linkedTarget",
-                    "group": "9_unlink@1"
-                }
-            ]
-        },
-        "configuration": {
-            "title": "Skills Pocket",
-            "properties": {
-                "skillsPocket.globalDir": {
-                    "type": "string",
-                    "default": "",
-                    "description": "Global skills library directory (defaults to ~/agent-skills when empty)"
-                },
-                "skillsPocket.projectRelativeDir": {
-                    "type": "string",
-                    "default": ".opencode/skills",
-                    "description": "Legacy compatibility: default relative skill path inside a project"
-                },
-                "skillsPocket.agentTargets": {
-                    "type": "array",
-                    "default": [
-                        {
-                            "id": "opencode",
-                            "label": "OpenCode",
-                            "projectDir": ".opencode/skills",
-                            "globalDir": "~/.config/opencode/skills",
-                            "compatDirs": [
-                                ".claude/skills",
-                                ".agents/skills"
-                            ],
-                            "enabled": true
-                        },
-                        {
-                            "id": "claude",
-                            "label": "Claude Code",
-                            "projectDir": ".claude/skills",
-                            "globalDir": "~/.claude/skills",
-                            "compatDirs": [],
-                            "enabled": true
-                        },
-                        {
-                            "id": "codex",
-                            "label": "OpenAI Codex",
-                            "projectDir": ".agents/skills",
-                            "globalDir": "~/.agents/skills",
-                            "compatDirs": [
-                                ".codex/skills"
-                            ],
-                            "enabled": true
-                        },
-                        {
-                            "id": "cursor",
-                            "label": "Cursor",
-                            "projectDir": ".cursor/skills",
-                            "globalDir": "~/.cursor/skills",
-                            "compatDirs": [
-                                ".agents/skills",
-                                ".claude/skills",
-                                ".codex/skills"
-                            ],
-                            "enabled": true
-                        },
-                        {
-                            "id": "copilot",
-                            "label": "GitHub Copilot",
-                            "projectDir": ".github/skills",
-                            "globalDir": "~/.copilot/skills",
-                            "compatDirs": [
-                                ".claude/skills",
-                                ".agents/skills"
-                            ],
-                            "enabled": true
-                        },
-                        {
-                            "id": "gemini",
-                            "label": "Gemini CLI",
-                            "projectDir": ".gemini/skills",
-                            "globalDir": "~/.gemini/skills",
-                            "compatDirs": [],
-                            "enabled": true
-                        },
-                        {
-                            "id": "antigravity",
-                            "label": "Antigravity",
-                            "projectDir": ".agent/skills",
-                            "globalDir": "~/.gemini/antigravity/skills",
-                            "compatDirs": [
-                                ".agents/skills"
-                            ],
-                            "enabled": true
-                        },
-                        {
-                            "id": "windsurf",
-                            "label": "Windsurf",
-                            "projectDir": ".windsurf/skills",
-                            "globalDir": "~/.codeium/windsurf/skills",
-                            "compatDirs": [],
-                            "enabled": false
-                        },
-                        {
-                            "id": "amp",
-                            "label": "Amp",
-                            "projectDir": ".agents/skills",
-                            "globalDir": "~/.config/agents/skills",
-                            "compatDirs": [],
-                            "enabled": false
-                        },
-                        {
-                            "id": "goose",
-                            "label": "Goose",
-                            "projectDir": ".goose/skills",
-                            "globalDir": "~/.config/goose/skills",
-                            "compatDirs": [],
-                            "enabled": false
-                        }
-                    ],
-                    "items": {
-                        "type": "object",
-                        "properties": {
-                            "id": {
-                                "type": "string"
-                            },
-                            "label": {
-                                "type": "string"
-                            },
-                            "projectDir": {
-                                "type": "string"
-                            },
-                            "globalDir": {
-                                "type": "string"
-                            },
-                            "compatDirs": {
-                                "type": "array",
-                                "items": {
-                                    "type": "string"
-                                }
-                            },
-                            "enabled": {
-                                "type": "boolean"
-                            }
-                        },
-                        "required": [
-                            "id",
-                            "label",
-                            "projectDir"
-                        ]
-                    },
-                    "description": "Customizable agent tool directory configurations (project path, global path, compatibility paths, and enabled toggle)"
-                }
-            }
+  "name": "skills-pocket",
+  "displayName": "Skills Pocket",
+  "description": "Manage, link, and sync Agent SKILL.md libraries across projects and AI tools",
+  "version": "0.1.3",
+  "publisher": "larry369",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "skillsPocket",
+          "title": "Skills Pocket",
+          "icon": "images/icon.svg"
         }
+      ]
     },
-    "scripts": {
-        "compile": "tsc -p ./",
-        "watch": "tsc -watch -p ./"
+    "views": {
+      "skillsPocket": [
+        {
+          "id": "skillsPocketView",
+          "name": "Skills Pocket"
+        }
+      ]
     },
-    "devDependencies": {
-        "@types/node": "^20.0.0",
-        "@types/vscode": "^1.85.0",
-        "typescript": "^5.4.0"
+    "commands": [
+      {
+        "command": "skillsPocket.refresh",
+        "title": "Refresh Skills",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "skillsPocket.openSkillFile",
+        "title": "Open SKILL.md"
+      },
+      {
+        "command": "skillsPocket.linkToProject",
+        "title": "Link to Project...",
+        "icon": "$(link)"
+      },
+      {
+        "command": "skillsPocket.unlinkFromProject",
+        "title": "Unlink from Project",
+        "icon": "$(debug-disconnect)"
+      },
+      {
+        "command": "skillsPocket.deleteGlobalSkill",
+        "title": "Delete Skill from Library",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "skillsPocket.toggleDisable",
+        "title": "Toggle Enable/Disable",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "skillsPocket.adoptToGlobal",
+        "title": "Adopt to Global Library",
+        "icon": "$(arrow-up)"
+      },
+      {
+        "command": "skillsPocket.importFromFolder",
+        "title": "Import Skill from Folder",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "skillsPocket.exportToFolder",
+        "title": "Export Skill to Folder",
+        "icon": "$(export)"
+      },
+      {
+        "command": "skillsPocket.editAgentTargets",
+        "title": "Edit Agent Targets (JSON)",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "skillsPocket.createSkill",
+        "title": "Create Skill",
+        "icon": "$(add)"
+      },
+      {
+        "command": "skillsPocket.quickPick",
+        "title": "Search Skills",
+        "icon": "$(search)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "skillsPocket.editAgentTargets",
+          "when": "view == skillsPocketView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "skillsPocket.refresh",
+          "when": "view == skillsPocketView",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "skillsPocket.createSkill",
+          "when": "view == skillsPocketView && viewItem == scopeGroupGlobal",
+          "group": "inline@1"
+        },
+        {
+          "command": "skillsPocket.quickPick",
+          "when": "view == skillsPocketView && viewItem == scopeGroupGlobal",
+          "group": "inline@2"
+        },
+        {
+          "command": "skillsPocket.importFromFolder",
+          "when": "view == skillsPocketView && viewItem == scopeGroupGlobal",
+          "group": "inline@3"
+        },
+        {
+          "command": "skillsPocket.linkToProject",
+          "when": "view == skillsPocketView && viewItem == globalSkill",
+          "group": "inline@1"
+        },
+        {
+          "command": "skillsPocket.exportToFolder",
+          "when": "view == skillsPocketView && viewItem == globalSkill",
+          "group": "2_transfer@1"
+        },
+        {
+          "command": "skillsPocket.deleteGlobalSkill",
+          "when": "view == skillsPocketView && viewItem == globalSkill",
+          "group": "9_delete@1"
+        },
+        {
+          "command": "skillsPocket.toggleDisable",
+          "when": "view == skillsPocketView && (viewItem == projectSkill || viewItem == projectSkillLocal || viewItem == projectSkillDisabled)",
+          "group": "inline@1"
+        },
+        {
+          "command": "skillsPocket.adoptToGlobal",
+          "when": "view == skillsPocketView && viewItem == projectSkillLocal",
+          "group": "inline@2"
+        },
+        {
+          "command": "skillsPocket.unlinkFromProject",
+          "when": "view == skillsPocketView && (viewItem == projectSkill || viewItem == projectSkillLocal || viewItem == projectSkillDisabled)",
+          "group": "inline@3"
+        },
+        {
+          "command": "skillsPocket.unlinkFromProject",
+          "when": "view == skillsPocketView && viewItem == linkedTarget",
+          "group": "inline@1"
+        },
+        {
+          "command": "skillsPocket.unlinkFromProject",
+          "when": "view == skillsPocketView && viewItem == linkedTarget",
+          "group": "9_unlink@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Skills Pocket",
+      "properties": {
+        "skillsPocket.globalDir": {
+          "type": "string",
+          "default": "",
+          "description": "Global skills library directory (defaults to ~/agent-skills when empty)"
+        },
+        "skillsPocket.projectRelativeDir": {
+          "type": "string",
+          "default": ".opencode/skills",
+          "description": "Legacy compatibility: default relative skill path inside a project"
+        },
+        "skillsPocket.agentTargets": {
+          "type": "array",
+          "default": [
+            {
+              "id": "opencode",
+              "label": "OpenCode",
+              "projectDir": ".opencode/skills",
+              "globalDir": "~/.config/opencode/skills",
+              "compatDirs": [
+                ".claude/skills",
+                ".agents/skills"
+              ],
+              "enabled": true
+            },
+            {
+              "id": "claude",
+              "label": "Claude Code",
+              "projectDir": ".claude/skills",
+              "globalDir": "~/.claude/skills",
+              "compatDirs": [],
+              "enabled": true
+            },
+            {
+              "id": "codex",
+              "label": "OpenAI Codex",
+              "projectDir": ".agents/skills",
+              "globalDir": "~/.agents/skills",
+              "compatDirs": [
+                ".codex/skills"
+              ],
+              "enabled": true
+            },
+            {
+              "id": "cursor",
+              "label": "Cursor",
+              "projectDir": ".cursor/skills",
+              "globalDir": "~/.cursor/skills",
+              "compatDirs": [
+                ".agents/skills",
+                ".claude/skills",
+                ".codex/skills"
+              ],
+              "enabled": true
+            },
+            {
+              "id": "copilot",
+              "label": "GitHub Copilot",
+              "projectDir": ".github/skills",
+              "globalDir": "~/.copilot/skills",
+              "compatDirs": [
+                ".claude/skills",
+                ".agents/skills"
+              ],
+              "enabled": true
+            },
+            {
+              "id": "gemini",
+              "label": "Gemini CLI",
+              "projectDir": ".gemini/skills",
+              "globalDir": "~/.gemini/skills",
+              "compatDirs": [],
+              "enabled": true
+            },
+            {
+              "id": "antigravity",
+              "label": "Antigravity",
+              "projectDir": ".agent/skills",
+              "globalDir": "~/.gemini/antigravity/skills",
+              "compatDirs": [
+                ".agents/skills"
+              ],
+              "enabled": true
+            },
+            {
+              "id": "windsurf",
+              "label": "Windsurf",
+              "projectDir": ".windsurf/skills",
+              "globalDir": "~/.codeium/windsurf/skills",
+              "compatDirs": [],
+              "enabled": false
+            },
+            {
+              "id": "amp",
+              "label": "Amp",
+              "projectDir": ".agents/skills",
+              "globalDir": "~/.config/agents/skills",
+              "compatDirs": [],
+              "enabled": false
+            },
+            {
+              "id": "goose",
+              "label": "Goose",
+              "projectDir": ".goose/skills",
+              "globalDir": "~/.config/goose/skills",
+              "compatDirs": [],
+              "enabled": false
+            }
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "projectDir": {
+                "type": "string"
+              },
+              "globalDir": {
+                "type": "string"
+              },
+              "compatDirs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "enabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "projectDir"
+            ]
+          },
+          "description": "Customizable agent tool directory configurations (project path, global path, compatibility paths, and enabled toggle)"
+        }
+      }
     }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
 }

@@ -12,14 +12,19 @@ Manage, link, and sync Agent `SKILL.md` libraries across projects and AI tools i
 
 ## Installation
 
-> [!NOTE]
-> **Marketplace Availability:** Due to an unexpected account suspension on the Visual Studio Marketplace, this extension is temporarily unavailable for direct online installation. I have already contacted Microsoft support regarding this issue, though the account remains restricted at this time.
->
-> Please rest assured that **Skills Pocket** contains no malicious behavior—it is completely open-source under the MIT License and operates strictly on your local filesystem to manage directories and symlinks/junctions. You can safely download and install the packaged `.vsix` file manually using the instructions below.
+### Install from Open VSX (Cursor, Windsurf, VSCodium, etc.)
 
-1. Download the packaged `skills-pocket-*.vsix` file from the **Releases** page, and install it in VS Code via **Extensions → ... → Install from VSIX...**.
-2. Open a project folder in VS Code.
-3. Open the **Skills Pocket** icon in the Activity Bar.
+1. Open the **Extensions** view in your editor (`Ctrl+Shift+X` / `Cmd+Shift+X`).
+2. Search for **Skills Pocket** (`larry369.skills-pocket`) and click **Install**.
+   * Alternatively, you can install it directly from the [Open VSX Registry](https://open-vsx.org).
+
+### Install Manually via VSIX (VS Code)
+
+> **Privacy & Security:** **Skills Pocket** is 100% open-source under the MIT License and operates strictly on your local filesystem. It does not collect any telemetry or external data.
+
+1. Download the packaged `skills-pocket-*.vsix` file from the [GitHub Releases](https://github.com/larry369/skills-pocket-vscode/releases) page.
+2. In VS Code, open **Extensions → `...` (More Actions) → Install from VSIX...** and select the downloaded file.
+3. Open a project folder and click the **Skills Pocket** icon in the Activity Bar.
 
 ## Quick Start
 

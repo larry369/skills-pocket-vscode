@@ -2,7 +2,7 @@
   "name": "skills-pocket",
   "displayName": "Skills Pocket",
   "description": "Manage, link, and sync Agent SKILL.md libraries across projects and AI tools",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "publisher": "lazybones",
   "license": "MIT",
   "icon": "images/icon.png",
